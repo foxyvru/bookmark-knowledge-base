@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Bookmark Knowledge Base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,650;1,6..72,500;1,6..72,650&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9efe7; --bg2:#dde7da; --panel:#fbfcf9; --panel2:#f1f5ee; --ink:#17211a; --muted:#5c6b5f;
+  --line:#cbd8c8; --accent:#b45309; --accent2:#f59e0b; --accent-ink:#fff7e6; --green:#2f6b45;
+  --x:#111111; --ig1:#833ab4; --ig2:#fd1d1d; --ig3:#fcb045; --web:#38618c;
+  --shadow:0 18px 45px rgba(23,33,26,.13); --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101612;--bg2:#16201a;--panel:#1a241d;--panel2:#212e25;--ink:#edf3ec;--muted:#a7b8aa;--line:#33443a;--accent:#f2b04a;--accent2:#f59e0b;--accent-ink:#241703;--green:#7fc79a;--x:#f5f5f5;--web:#8ab6dd;--shadow:0 18px 45px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:
+  radial-gradient(900px 480px at 88% -10%,color-mix(in srgb,var(--accent2) 22%,transparent),transparent 60%),
+  linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,select,input:not([type=checkbox]){min-height:40px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 56px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.35fr .85fr;gap:22px;align-items:stretch;margin:8px 0 20px}
+.hero-copy{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:var(--shadow)}
+.hero h1{font-family:Newsreader,Georgia,serif;font-weight:650;font-size:clamp(2rem,5.2vw,3.6rem);line-height:1.02;margin:0 0 14px;letter-spacing:-.01em}
+.hero h1 em{color:var(--accent);font-style:italic}
+.hero p{color:var(--muted);font-size:1.02rem;line-height:1.6;margin:0;max-width:56ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 18px;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:44px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-color-scheme:dark){.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}}
+.btn.small{padding:7px 13px;min-height:38px;font-size:.88rem}
+.btn.danger{color:#b3261e}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;justify-content:center}
+.stat b{font-family:Newsreader,Georgia,serif;font-size:2.1rem;line-height:1}
+.stat span{color:var(--muted);font-size:.85rem;margin-top:6px;font-weight:600}
+.stat.wide{grid-column:1/-1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-color-scheme:dark){.stat.wide{background:var(--panel2);color:var(--ink)}}
+.stat.wide span{color:inherit;opacity:.75}
+
+/* layout */
+.layout{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 8px 28px rgba(23,33,26,.07)}
+.panel h2{font-family:Newsreader,Georgia,serif;font-size:1.35rem;margin:0 0 6px}
+.panel h3{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}
+.panel h3:first-child{margin-top:0}
+.hint{color:var(--muted);font-size:.9rem;line-height:1.55;margin:0 0 14px}
+label.field{display:block;font-weight:700;font-size:.88rem;margin:14px 0 6px}
+input[type=text],input[type=url],input[type=search],select,textarea{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 13px;outline:none}
+textarea{resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 28%,transparent)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+.row .btn{flex:0 1 auto;justify-content:center}
+.tabs{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 6px;font-weight:700;font-size:.9rem;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-color-scheme:dark){.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}}
+.hidden{display:none!important}
+
+/* sidebar filters */
+.filter-list{display:flex;flex-direction:column;gap:4px}
+.filter-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:11px;padding:10px 12px;font-weight:600;min-height:42px}
+.filter-btn:hover{background:var(--panel2)}
+.filter-btn.active{background:color-mix(in srgb,var(--accent2) 20%,var(--panel));color:var(--ink)}
+.count{font-size:.78rem;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 12px;font-size:.84rem;font-weight:650;min-height:36px}
+.chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.check{display:flex;align-items:center;gap:10px;padding:10px 4px;font-weight:650;cursor:pointer;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* toolbar + cards */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .search{flex:2 1 240px}
+.toolbar select{flex:1 1 150px;width:auto}
+.viewtoggle{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.viewtoggle button{border:0;background:transparent;border-radius:999px;padding:8px 16px;font-weight:700;min-height:38px}
+.viewtoggle button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-color-scheme:dark){.viewtoggle button[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}}
+.resultline{color:var(--muted);font-size:.9rem;margin:0 2px 14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 22px rgba(23,33,26,.06)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:.76rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:5px 11px;color:#fff}
+.badge.x{background:var(--x);color:var(--bg)}
+.badge.instagram{background:linear-gradient(45deg,var(--ig1),var(--ig2),var(--ig3))}
+.badge.web{background:var(--web)}
+.fav{border:0;background:transparent;font-size:1.35rem;line-height:1;padding:8px;min-width:40px;min-height:40px;color:var(--muted)}
+.fav.on{color:var(--accent2)}
+.card h3{margin:0;font-family:Newsreader,Georgia,serif;font-size:1.22rem;line-height:1.25}
+.card h3 a{text-decoration:none}
+.card h3 a:hover{text-decoration:underline;text-decoration-color:var(--accent2);text-decoration-thickness:2px}
+.url{color:var(--muted);font-size:.82rem;word-break:break-all;margin:0}
+.notes{color:var(--muted);line-height:1.55;font-size:.93rem;margin:0;white-space:pre-wrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{border:0;background:color-mix(in srgb,var(--green) 14%,var(--panel));color:var(--green);border-radius:999px;padding:5px 10px;font-size:.8rem;font-weight:700;min-height:32px}
+.collection-pill{font-size:.8rem;font-weight:800;color:var(--accent)}
+.card-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card-foot select{width:auto;flex:1 1 120px;padding:8px 10px;border-radius:10px;font-size:.88rem;font-weight:650}
+.icon-btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.86rem;min-height:40px}
+.empty{background:var(--panel);border:1.5px dashed var(--line);border-radius:22px;padding:38px 26px;text-align:center}
+.empty h3{font-family:Newsreader,Georgia,serif;font-size:1.7rem;margin:0 0 10px}
+.empty p{color:var(--muted);line-height:1.6;max-width:52ch;margin:0 auto 18px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;max-width:640px;margin:0 auto}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.step b{display:block;margin-bottom:6px}
+.step p{margin:0;font-size:.9rem;text-align:left}
+
+/* digest */
+.digest-section{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px}
+.digest-section h3{font-family:Newsreader,Georgia,serif;font-size:1.5rem;margin:0 0 4px}
+.digest-section .sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.digest-item{padding:12px 0;border-top:1px solid var(--line)}
+.digest-item a{font-weight:700;text-decoration:none}
+.digest-item a:hover{text-decoration:underline}
+.digest-item p{color:var(--muted);margin:5px 0 0;line-height:1.55;font-size:.93rem}
+
+/* modal + toast */
+.overlay{position:fixed;inset:0;background:rgba(10,15,11,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.overlay.open{display:flex}
+.sheet{background:var(--panel);color:var(--ink);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:24px 22px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.overlay{align-items:center;padding:20px}.sheet{border-radius:24px}}
+.sheet h2{font-family:Newsreader,Georgia,serif;margin:0 0 6px;font-size:1.6rem}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.toast{background:var(--accent);color:var(--accent-ink)}}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{color:var(--muted);font-size:.88rem;line-height:1.6;margin-top:28px;text-align:center}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .layout{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .hero-copy{padding:24px}
+  .wrap{padding:14px 12px 48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Your saves, finally <em>findable.</em></h1>
+      <p>Paste the posts you bookmarked on X and the reels you saved on Instagram. They get sorted into collections, tagged, and made searchable — a small knowledge base built from everything you meant to come back to.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#import">Add bookmarks</a>
+        <button class="btn" id="heroExportMd" type="button">Export knowledge base (.md)</button>
+      </div>
+    </div>
+    <div class="stats" aria-label="Library summary">
+      <div class="stat"><b id="statTotal">0</b><span>saved items</span></div>
+      <div class="stat"><b id="statCollections">0</b><span>collections in use</span></div>
+      <div class="stat"><b id="statX">0</b><span>from X</span></div>
+      <div class="stat"><b id="statIg">0</b><span>from Instagram</span></div>
+      <div class="stat wide"><b id="statUnread">0</b><span>still unread — start with one</span></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside>
+      <section class="panel" id="import">
+        <h2>Add bookmarks</h2>
+        <p class="hint">No account sync — X and Instagram don't hand over your saves. Copy links from your bookmarks / saved posts and paste them here in bulk.</p>
+        <div class="tabs" role="tablist" aria-label="Add method">
+          <button role="tab" aria-selected="true" data-tab="paste" type="button">Bulk paste</button>
+          <button role="tab" aria-selected="false" data-tab="manual" type="button">One by one</button>
+          <button role="tab" aria-selected="false" data-tab="file" type="button">File</button>
+        </div>
+
+        <div id="tab-paste">
+          <label class="field" for="bulkInput">Links, one per line</label>
+          <textarea id="bulkInput" rows="7" placeholder="https://x.com/someone/status/1234567890&#10;https://www.instagram.com/reel/ABC123xyz/&#10;That thread on hooks — https://x.com/creator/status/9876543210"></textarea>
+          <p class="hint" style="margin-top:8px">Text before a link becomes its title. Duplicates are skipped automatically, and each link is auto-sorted into a collection by its keywords.</p>
+          <button class="btn primary" id="bulkAdd" type="button" style="width:100%;justify-content:center">Add to library</button>
+        </div>
+
+        <div id="tab-manual" class="hidden">
+          <label class="field" for="mUrl">Link</label>
+          <input type="url" id="mUrl" placeholder="https://x.com/… or instagram.com/reel/…">
+          <label class="field" for="mTitle">Title</label>
+          <input type="text" id="mTitle" placeholder="What is this, in your words?">
+          <label class="field" for="mNotes">Notes</label>
+          <textarea id="mNotes" rows="3" placeholder="Why did you save it? What will you do with it?"></textarea>
+          <div class="row">
+            <div>
+              <label class="field" for="mTags">Tags</label>
+              <input type="text" id="mTags" placeholder="hooks, reels">
+            </div>
+            <div>
+              <label class="field" for="mCollection">Collection</label>
+              <select id="mCollection"></select>
+            </div>
+          </div>
+          <button class="btn primary" id="manualAdd" type="button" style="width:100%;justify-content:center;margin-top:16px">Save bookmark</button>
+        </div>
+
+        <div id="tab-file" class="hidden">
+          <p class="hint">Import a JSON or CSV file — including one you exported from here earlier, or a spreadsheet with <b>url, title, notes, tags, collection</b> columns. Imports merge; duplicates are skipped.</p>
+          <input type="file" id="fileInput" accept=".json,.csv,.txt,application/json,text/csv" class="hidden">
+          <button class="btn primary" id="filePick" type="button" style="width:100%;justify-content:center">Choose JSON / CSV file</button>
+          <h3>Export &amp; back up</h3>
+          <div class="row">
+            <button class="btn small" id="exportJson" type="button">JSON</button>
+            <button class="btn small" id="exportCsv" type="button">CSV</button>
+            <button class="btn small" id="exportMd" type="button">Markdown</button>
+          </div>
+          <p class="hint" style="margin-top:10px">Commit the JSON export to your private repo as your backup. Re-importing it restores everything.</p>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:16px" aria-label="Filters">
+        <h3>Source</h3>
+        <div class="chips" id="sourceChips">
+          <button class="chip active" data-source="all" type="button">All</button>
+          <button class="chip" data-source="x" type="button">X</button>
+          <button class="chip" data-source="instagram" type="button">Instagram</button>
+          <button class="chip" data-source="web" type="button">Web</button>
+        </div>
+        <h3>Collections</h3>
+        <div class="filter-list" id="collectionList"></div>
+        <h3>Tags</h3>
+        <div class="chips" id="tagChips"><span class="hint" style="margin:0">Tags appear as you add them.</span></div>
+        <h3>Reading</h3>
+        <div class="chips" id="statusChips">
+          <button class="chip active" data-status="all" type="button">All</button>
+          <button class="chip" data-status="unread" type="button">Unread</button>
+          <button class="chip" data-status="reading" type="button">Reading</button>
+          <button class="chip" data-status="done" type="button">Done</button>
+          <button class="chip" data-status="archived" type="button">Archived</button>
+        </div>
+        <label class="check"><input type="checkbox" id="favOnly"> Favourites only</label>
+        <button class="btn small" id="autoOrganise" type="button" style="width:100%;justify-content:center">Auto-organise unsorted</button>
+      </section>
+    </aside>
+
+    <main>
+      <div class="toolbar">
+        <input class="search" type="search" id="search" placeholder="Search titles, notes, tags, links…" aria-label="Search bookmarks">
+        <select id="sort" aria-label="Sort bookmarks">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="title">Title A–Z</option>
+          <option value="unread">Unread first</option>
+        </select>
+        <div class="viewtoggle" role="tablist" aria-label="View">
+          <button role="tab" aria-selected="true" data-view="library" type="button">Library</button>
+          <button role="tab" aria-selected="false" data-view="digest" type="button">Digest</button>
+        </div>
+      </div>
+      <p class="resultline" id="resultLine"></p>
+      <div id="content"></div>
+    </main>
+  </div>
+
+  <footer>Your library is saved in this browser on this device. Export JSON regularly and keep it in your private repo — that's your backup and your way to move it.</footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="editHeading">
+  <div class="sheet">
+    <h2 id="editHeading">Edit bookmark</h2>
+    <p class="hint" id="editSource"></p>
+    <label class="field" for="eTitle">Title</label>
+    <input type="text" id="eTitle">
+    <label class="field" for="eUrl">Link</label>
+    <input type="url" id="eUrl">
+    <label class="field" for="eNotes">Notes — why you saved it, what to take from it</label>
+    <textarea id="eNotes" rows="4"></textarea>
+    <div class="row">
+      <div>
+        <label class="field" for="eTags">Tags (comma separated)</label>
+        <input type="text" id="eTags">
+      </div>
+      <div>
+        <label class="field" for="eCollection">Collection</label>
+        <select id="eCollection"></select>
+      </div>
+      <div>
+        <label class="field" for="eStatus">Status</label>
+        <select id="eStatus">
+          <option value="unread">Unread</option>
+          <option value="reading">Reading</option>
+          <option value="done">Done</option>
+          <option value="archived">Archived</option>
+        </select>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="eFav"> Favourite</label>
+    <div class="row" style="margin-top:10px">
+      <button class="btn danger" id="eDelete" type="button">Delete</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="eCancel" type="button">Cancel</button>
+      <button class="btn primary" id="eSave" type="button">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var STORE_KEY="bookmark-knowledge-base-v1";
+var COLLECTIONS=["AI & Tech","Craft & Making","Slow Living","Business & GTM","Content & Reels","Design","Food","Travel","Health & Mind","Money","Learning","Inspiration","Unsorted"];
+var KEYWORDS={
+  "AI & Tech":["ai","agent","agents","llm","gpt","claude","chatgpt","prompt","automation","code","coding","developer","software","app","tool","tech","model","api","github","vercel"],
+  "Craft & Making":["craft","crochet","knit","painting","diamond painting","journal","journaling","scrapbook","diy","handmade","embroidery","pottery","sketch","drawing","art","workshop","bazaar","mail club"],
+  "Slow Living":["slow","morning","routine","home","cozy","candle","coffee","plant","garden","balcony","sunset","moon","nature","minimal","calm","kolhapur","village"],
+  "Business & GTM":["gtm","marketing","growth","startup","founder","business","sales","brand","audience","community","monetise","monetize","launch","product","pricing","creator economy"],
+  "Content & Reels":["reel","reels","hook","hooks","instagram","viral","caption","video","editing","content","creator","followers","engagement","storytelling"],
+  "Design":["design","ui","ux","typography","color","colour","layout","figma","aesthetic","interior","poster"],
+  "Food":["recipe","food","cooking","bake","baking","coffee recipe","restaurant","cafe","meal","snack","chocolate"],
+  "Travel":["travel","trip","hotel","flight","itinerary","beach","mountain","city guide","stay"],
+  "Health & Mind":["health","fitness","workout","yoga","meditation","sleep","mindfulness","therapy","habit","habits","focus"],
+  "Money":["money","invest","investing","finance","stock","budget","saving","tax","income"],
+  "Learning":["learn","course","book","books","reading","study","tutorial","guide","how to","lesson","history","science"],
+  "Inspiration":["quote","poem","poetry","inspiration","motivation","life lesson","wisdom","beautiful"]
+};
+var STATUS_LABEL={unread:"Unread",reading:"Reading",done:"Done",archived:"Archived"};
+
+var items=load();
+var filters={source:"all",collection:"all",tag:"",status:"all",favOnly:false,query:"",sort:"newest",view:"library"};
+var editingId=null, deleteArmed=false;
+
+function load(){
+  try{var raw=localStorage.getItem(STORE_KEY);if(!raw)return[];var d=JSON.parse(raw);return Array.isArray(d)?d:(d.items||[]);}
+  catch(e){return[];}
+}
+function save(){
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(items));}
+  catch(e){toast("Couldn't save in this browser — export JSON to keep your library.");}
+}
+function uid(){return "b"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+function normalizeUrl(raw){
+  var u=String(raw||"").trim();
+  if(!u)return "";
+  if(!/^https?:\/\//i.test(u))u="https://"+u;
+  try{
+    var url=new URL(u);
+    ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","s","t","igsh","igshid","ref_src","ref_url"].forEach(function(p){url.searchParams.delete(p);});
+    url.hash="";
+    return url.toString().replace(/\/$/,"");
+  }catch(e){return u;}
+}
+function dedupeKey(url){
+  try{var u=new URL(url);return (u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/$/,"")).toLowerCase();}
+  catch(e){return url.toLowerCase();}
+}
+function detectSource(url){
+  try{
+    var h=new URL(url).hostname.replace(/^www\./,"").toLowerCase();
+    if(h==="x.com"||h==="twitter.com"||h.endsWith(".x.com")||h.endsWith(".twitter.com"))return "x";
+    if(h==="instagram.com"||h.endsWith(".instagram.com"))return "instagram";
+  }catch(e){}
+  return "web";
+}
+function deriveTitle(url,source){
+  try{
+    var u=new URL(url),parts=u.pathname.split("/").filter(Boolean);
+    if(source==="x"){
+      var handle=parts[0]&&parts[0]!=="i"?"@"+parts[0]:"";
+      if(parts[1]==="status")return handle?("Post by "+handle+" on X"):"Post on X";
+      return handle?("X profile "+handle):"Saved from X";
+    }
+    if(source==="instagram"){
+      var kind=parts[0];
+      if(kind==="reel"||kind==="reels")return "Instagram reel";
+      if(kind==="p")return "Instagram post";
+      if(kind==="tv")return "Instagram video";
+      if(parts[1]==="reel"||parts[1]==="reels")return "Reel by @"+parts[0];
+      if(parts[1]==="p")return "Post by @"+parts[0];
+      return parts[0]?("Instagram @"+parts[0]):"Saved from Instagram";
+    }
+    var slug=parts[parts.length-1]||"";
+    var words=slug.replace(/[-_]+/g," ").replace(/\.\w+$/,"").trim();
+    if(words.length>3)return words.charAt(0).toUpperCase()+words.slice(1);
+    return u.hostname.replace(/^www\./,"");
+  }catch(e){return "Saved link";}
+}
+function autoCollection(text){
+  var hay=" "+String(text||"").toLowerCase()+" ";
+  var best="Unsorted",bestScore=0;
+  Object.keys(KEYWORDS).forEach(function(col){
+    var score=0;
+    KEYWORDS[col].forEach(function(kw){if(hay.indexOf(kw.toLowerCase())>-1)score+=kw.indexOf(" ")>-1?3:1;});
+    if(score>bestScore){bestScore=score;best=col;}
+  });
+  return best;
+}
+function parseTags(raw){
+  if(Array.isArray(raw))return raw.map(function(t){return String(t).trim().toLowerCase();}).filter(Boolean);
+  return String(raw||"").split(/[,\n]/).map(function(t){return t.trim().replace(/^#/,"").toLowerCase();}).filter(Boolean);
+}
+function makeItem(data){
+  var url=normalizeUrl(data.url);
+  if(!url)return null;
+  var source=data.source&&["x","instagram","web"].indexOf(data.source)>-1?data.source:detectSource(url);
+  var title=String(data.title||"").trim()||deriveTitle(url,source);
+  var notes=String(data.notes||"").trim();
+  var tags=parseTags(data.tags);
+  var collection=data.collection&&COLLECTIONS.indexOf(data.collection)>-1?data.collection:autoCollection(title+" "+notes+" "+tags.join(" ")+" "+url);
+  return{
+    id:uid(),url:url,title:title,notes:notes,tags:tags,collection:collection,source:source,
+    status:STATUS_LABEL[data.status]?data.status:"unread",
+    favourite:!!(data.favourite||data.favorite),
+    createdAt:data.createdAt||new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+}
+function addItems(list){
+  var seen={};items.forEach(function(i){seen[dedupeKey(i.url)]=true;});
+  var added=0,skipped=0;
+  list.forEach(function(raw){
+    var item=makeItem(raw);
+    if(!item){skipped++;return;}
+    var key=dedupeKey(item.url);
+    if(seen[key]){skipped++;return;}
+    seen[key]=true;items.unshift(item);added++;
+  });
+  if(added)save();
+  render();
+  return{added:added,skipped:skipped};
+}
+
+/* ---------- rendering ---------- */
+function $(id){return document.getElementById(id);}
+function fillCollectionSelect(sel,includeAuto){
+  sel.innerHTML=(includeAuto?'<option value="">Auto-sort by keywords</option>':"")+
+    COLLECTIONS.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+"</option>";}).join("");
+}
+function counts(){
+  var c={total:items.length,x:0,instagram:0,unread:0,collections:{},tags:{}};
+  items.forEach(function(i){
+    if(i.source==="x")c.x++;if(i.source==="instagram")c.instagram++;
+    if(i.status==="unread")c.unread++;
+    c.collections[i.collection]=(c.collections[i.collection]||0)+1;
+    i.tags.forEach(function(t){c.tags[t]=(c.tags[t]||0)+1;});
+  });
+  return c;
+}
+function filtered(){
+  var q=filters.query.trim().toLowerCase();
+  var list=items.filter(function(i){
+    if(filters.source!=="all"&&i.source!==filters.source)return false;
+    if(filters.collection!=="all"&&i.collection!==filters.collection)return false;
+    if(filters.status!=="all"&&i.status!==filters.status)return false;
+    if(filters.tag&&i.tags.indexOf(filters.tag)===-1)return false;
+    if(filters.favOnly&&!i.favourite)return false;
+    if(q){
+      var hay=(i.title+" "+i.notes+" "+i.tags.join(" ")+" "+i.collection+" "+i.url+" "+i.source).toLowerCase();
+      if(!q.split(/\s+/).every(function(w){return hay.indexOf(w)>-1;}))return false;
+    }
+    return true;
+  });
+  list.sort(function(a,b){
+    if(filters.sort==="oldest")return a.createdAt<b.createdAt?-1:1;
+    if(filters.sort==="title")return a.title.localeCompare(b.title);
+    if(filters.sort==="unread"){
+      var rank={unread:0,reading:1,done:2,archived:3};
+      if(rank[a.status]!==rank[b.status])return rank[a.status]-rank[b.status];
+    }
+    return a.createdAt>b.createdAt?-1:1;
+  });
+  return list;
+}
+function sourceBadge(i){
+  var label=i.source==="x"?"X":i.source==="instagram"?"Instagram":"Web";
+  return '<span class="badge '+i.source+'">'+label+"</span>";
+}
+function cardHtml(i){
+  var date=new Date(i.createdAt);
+  var dateStr=isNaN(date)?"":date.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+  return '<article class="card">'+
+    '<div class="card-top">'+sourceBadge(i)+
+      '<button class="fav'+(i.favourite?" on":"")+'" data-action="fav" data-id="'+esc(i.id)+'" type="button" aria-label="'+(i.favourite?"Remove from favourites":"Mark as favourite")+'" title="Favourite">'+(i.favourite?"★":"☆")+"</button></div>"+
+    '<h3><a href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a></h3>"+
+    '<p class="url">'+esc(i.url.replace(/^https?:\/\//,""))+(dateStr?" · saved "+dateStr:"")+"</p>"+
+    (i.notes?'<p class="notes">'+esc(i.notes)+"</p>":"")+
+    '<div class="meta"><span class="collection-pill">'+esc(i.collection)+"</span>"+
+      i.tags.map(function(t){return '<button class="tag" data-action="tag" data-tag="'+esc(t)+'" type="button">#'+esc(t)+"</button>";}).join("")+"</div>"+
+    '<div class="card-foot">'+
+      '<select data-action="status" data-id="'+esc(i.id)+'" aria-label="Reading status">'+
+        Object.keys(STATUS_LABEL).map(function(s){return '<option value="'+s+'"'+(i.status===s?" selected":"")+">"+STATUS_LABEL[s]+"</option>";}).join("")+
+      "</select>"+
+      '<button class="icon-btn" data-action="copy" data-id="'+esc(i.id)+'" type="button">Copy link</button>'+
+      '<button class="icon-btn" data-action="edit" data-id="'+esc(i.id)+'" type="button">Edit</button>'+
+    "</div></article>";
+}
+function digestHtml(list){
+  var byCol={};
+  list.forEach(function(i){(byCol[i.collection]=byCol[i.collection]||[]).push(i);});
+  var cols=COLLECTIONS.filter(function(c){return byCol[c];});
+  if(!cols.length)return emptyHtml(false);
+  return cols.map(function(col){
+    var group=byCol[col];
+    var tagCount={};group.forEach(function(i){i.tags.forEach(function(t){tagCount[t]=(tagCount[t]||0)+1;});});
+    var topTags=Object.keys(tagCount).sort(function(a,b){return tagCount[b]-tagCount[a];}).slice(0,5);
+    return '<section class="digest-section"><h3>'+esc(col)+"</h3>"+
+      '<p class="sub">'+group.length+" item"+(group.length===1?"":"s")+(topTags.length?" · themes: "+topTags.map(function(t){return "#"+esc(t);}).join(" "):"")+"</p>"+
+      group.map(function(i){
+        return '<div class="digest-item">'+sourceBadge(i)+' <a href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+"</a>"+
+          (i.favourite?' <span aria-label="Favourite">★</span>':"")+
+          (i.notes?"<p>"+esc(i.notes)+"</p>":"")+"</div>";
+      }).join("")+"</section>";
+  }).join("");
+}
+function emptyHtml(isLibraryEmpty){
+  if(isLibraryEmpty){
+    return '<div class="empty"><h3>Nothing saved yet — that\'s the starting point.</h3>'+
+      "<p>Your X bookmarks and Instagram saves live inside those apps. Copy the links out, paste them in bulk on the left, and this becomes the searchable version.</p>"+
+      '<div class="steps">'+
+      '<div class="step"><b>From X</b><p>Open Bookmarks, open a post, tap share → Copy link. Repeat for a batch, then paste them all at once.</p></div>'+
+      '<div class="step"><b>From Instagram</b><p>Open your Saved collection, open a post or reel, tap share → Copy link, then paste the batch here.</p></div>'+
+      "</div></div>";
+  }
+  return '<div class="empty"><h3>No matches.</h3><p>Nothing in your library fits the current search and filters. Loosen one and try again.</p>'+
+    '<button class="btn" id="clearFilters" type="button">Clear search &amp; filters</button></div>';
+}
+function render(){
+  var c=counts();
+  $("statTotal").textContent=c.total;
+  $("statCollections").textContent=Object.keys(c.collections).length;
+  $("statX").textContent=c.x;
+  $("statIg").textContent=c.instagram;
+  $("statUnread").textContent=c.unread;
+
+  var colList='<button class="filter-btn'+(filters.collection==="all"?" active":"")+'" data-collection="all" type="button"><span>All collections</span><span class="count">'+c.total+"</span></button>";
+  COLLECTIONS.forEach(function(col){
+    if(!c.collections[col]&&filters.collection!==col)return;
+    colList+='<button class="filter-btn'+(filters.collection===col?" active":"")+'" data-collection="'+esc(col)+'" type="button"><span>'+esc(col)+'</span><span class="count">'+(c.collections[col]||0)+"</span></button>";
+  });
+  $("collectionList").innerHTML=colList;
+
+  var tags=Object.keys(c.tags).sort(function(a,b){return c.tags[b]-c.tags[a];}).slice(0,24);
+  $("tagChips").innerHTML=tags.length?tags.map(function(t){
+    return '<button class="chip'+(filters.tag===t?" active":"")+'" data-tagfilter="'+esc(t)+'" type="button">#'+esc(t)+" "+c.tags[t]+"</button>";
+  }).join(""):'<span class="hint" style="margin:0">Tags appear as you add them.</span>';
+
+  var list=filtered();
+  $("resultLine").textContent=items.length===0?"":("Showing "+list.length+" of "+items.length+" saved item"+(items.length===1?"":"s")+(filters.view==="digest"?" · grouped as a knowledge base":""));
+  $("content").innerHTML=items.length===0?emptyHtml(true):
+    list.length===0?emptyHtml(false):
+    filters.view==="digest"?digestHtml(list):
+    '<div class="grid">'+list.map(cardHtml).join("")+"</div>";
+  var clear=$("clearFilters");
+  if(clear)clear.addEventListener("click",clearFilters);
+}
+function clearFilters(){
+  filters={source:"all",collection:"all",tag:"",status:"all",favOnly:false,query:"",sort:filters.sort,view:filters.view};
+  $("search").value="";$("favOnly").checked=false;
+  document.querySelectorAll("#sourceChips .chip").forEach(function(b){b.classList.toggle("active",b.dataset.source==="all");});
+  document.querySelectorAll("#statusChips .chip").forEach(function(b){b.classList.toggle("active",b.dataset.status==="all");});
+  render();
+}
+
+/* ---------- toast ---------- */
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},3200);
+}
+
+/* ---------- import parsing ---------- */
+function parseBulk(text){
+  var out=[];
+  String(text||"").split(/\n+/).forEach(function(line){
+    line=line.trim();if(!line)return;
+    var md=line.match(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/);
+    if(md){out.push({title:md[1],url:md[2]});return;}
+    var m=line.match(/https?:\/\/[^\s<>"']+|(?:www\.)?(?:x\.com|twitter\.com|instagram\.com)\/[^\s<>"']+/i);
+    if(!m)return;
+    var url=m[0].replace(/[),.;]+$/,"");
+    var rest=line.replace(m[0],"").replace(/^[\s\-–—:|·]+|[\s\-–—:|·]+$/g,"").trim();
+    out.push({url:url,title:rest.length>2?rest:""});
+  });
+  return out;
+}
+function parseCsv(text){
+  var rows=[],row=[],cell="",quoted=false;
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(quoted){
+      if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++;}else quoted=false;}
+      else cell+=ch;
+    }else if(ch==='"')quoted=true;
+    else if(ch===","){row.push(cell);cell="";}
+    else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r"&&text[i+1]==="\n")i++;
+      row.push(cell);cell="";if(row.some(function(v){return v.trim();}))rows.push(row);row=[];
+    }else cell+=ch;
+  }
+  row.push(cell);if(row.some(function(v){return v.trim();}))rows.push(row);
+  if(!rows.length)return[];
+  var header=rows[0].map(function(h){return h.trim().toLowerCase();});
+  var hasHeader=header.some(function(h){return["url","link","title","notes","tags","collection"].indexOf(h)>-1;});
+  var idx=function(names){for(var n=0;n<names.length;n++){var p=header.indexOf(names[n]);if(p>-1)return p;}return -1;};
+  var ui=hasHeader?idx(["url","link","href"]):0,ti=hasHeader?idx(["title","name"]):1,
+      ni=hasHeader?idx(["notes","note","description"]):2,gi=hasHeader?idx(["tags","tag"]):3,
+      ci=hasHeader?idx(["collection","category","folder"]):4,si=hasHeader?idx(["status"]):-1,
+      fi=hasHeader?idx(["favourite","favorite"]):-1;
+  return rows.slice(hasHeader?1:0).map(function(r){
+    return{url:r[ui]||"",title:ti>-1?r[ti]:"",notes:ni>-1?r[ni]:"",tags:gi>-1?r[gi]:"",
+      collection:ci>-1?r[ci]:"",status:si>-1?String(r[si]||"").toLowerCase():"",
+      favourite:fi>-1?/^(true|yes|1|★)$/i.test(String(r[fi]||"").trim()):false};
+  }).filter(function(r){return r.url;});
+}
+function parseImportFile(name,text){
+  if(/\.json$/i.test(name)||/^\s*[\[{]/.test(text)){
+    var data=JSON.parse(text);
+    var arr=Array.isArray(data)?data:(data.items||data.bookmarks||[]);
+    return arr.map(function(r){
+      if(typeof r==="string")return{url:r};
+      return{url:r.url||r.link||r.href||"",title:r.title||r.name||"",notes:r.notes||r.note||r.description||"",
+        tags:r.tags||r.tag||"",collection:r.collection||r.category||"",status:r.status||"",
+        favourite:r.favourite||r.favorite,source:r.source,createdAt:r.createdAt||r.created_at};
+    }).filter(function(r){return r.url;});
+  }
+  if(/\.csv$/i.test(name)||text.indexOf(",")>-1&&/url/i.test(text.split("\n")[0]))return parseCsv(text);
+  return parseBulk(text);
+}
+
+/* ---------- export ---------- */
+function download(filename,content,type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+}
+function stamp(){return new Date().toISOString().slice(0,10);}
+function exportJson(){
+  if(!items.length)return toast("Nothing to export yet — add a few bookmarks first.");
+  download("bookmark-knowledge-base-"+stamp()+".json",
+    JSON.stringify({exportedAt:new Date().toISOString(),count:items.length,items:items},null,2),"application/json");
+  toast("JSON exported — commit it to your private repo as backup.");
+}
+function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function exportCsv(){
+  if(!items.length)return toast("Nothing to export yet — add a few bookmarks first.");
+  var lines=["url,title,source,collection,tags,status,favourite,notes,createdAt"];
+  items.forEach(function(i){
+    lines.push([i.url,i.title,i.source,i.collection,i.tags.join("; "),i.status,i.favourite?"true":"false",i.notes,i.createdAt].map(csvCell).join(","));
+  });
+  download("bookmark-knowledge-base-"+stamp()+".csv",lines.join("\n"),"text/csv");
+  toast("CSV exported.");
+}
+function exportMd(){
+  if(!items.length)return toast("Nothing to export yet — add a few bookmarks first.");
+  var c=counts();
+  var md="# Bookmark Knowledge Base\n\nExported "+new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})+
+    " · "+items.length+" saved items ("+c.x+" from X, "+c.instagram+" from Instagram) · "+c.unread+" unread\n";
+  COLLECTIONS.forEach(function(col){
+    var group=items.filter(function(i){return i.collection===col;});
+    if(!group.length)return;
+    md+="\n## "+col+" ("+group.length+")\n";
+    group.forEach(function(i){
+      md+="\n- ["+i.title.replace(/[\[\]]/g,"")+"]("+i.url+") — "+(i.source==="x"?"X":i.source==="instagram"?"Instagram":"Web")+
+        " · "+STATUS_LABEL[i.status]+(i.favourite?" · ★":"")+
+        (i.tags.length?" · "+i.tags.map(function(t){return "#"+t;}).join(" "):"");
+      if(i.notes)md+="\n  "+i.notes.replace(/\n/g,"\n  ");
+    });
+    md+="\n";
+  });
+  download("bookmark-knowledge-base-"+stamp()+".md",md,"text/markdown");
+  toast("Markdown knowledge base exported.");
+}
+
+/* ---------- edit sheet ---------- */
+function openEdit(id){
+  var i=items.filter(function(x){return x.id===id;})[0];if(!i)return;
+  editingId=id;deleteArmed=false;$("eDelete").textContent="Delete";
+  $("editSource").textContent=(i.source==="x"?"From X":i.source==="instagram"?"From Instagram":"From the web")+" · saved "+new Date(i.createdAt).toLocaleDateString();
+  $("eTitle").value=i.title;$("eUrl").value=i.url;$("eNotes").value=i.notes;
+  $("eTags").value=i.tags.join(", ");$("eCollection").value=i.collection;
+  $("eStatus").value=i.status;$("eFav").checked=i.favourite;
+  $("overlay").classList.add("open");
+  setTimeout(function(){$("eTitle").focus();},50);
+}
+function closeEdit(){$("overlay").classList.remove("open");editingId=null;}
+
+/* ---------- wiring ---------- */
+fillCollectionSelect($("mCollection"),true);
+fillCollectionSelect($("eCollection"),false);
+
+document.querySelectorAll("[data-tab]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll("[data-tab]").forEach(function(b){b.setAttribute("aria-selected",b===btn?"true":"false");});
+    ["paste","manual","file"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==btn.dataset.tab);});
+  });
+});
+document.querySelectorAll("[data-view]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    filters.view=btn.dataset.view;
+    document.querySelectorAll("[data-view]").forEach(function(b){b.setAttribute("aria-selected",b===btn?"true":"false");});
+    render();
+  });
+});
+$("bulkAdd").addEventListener("click",function(){
+  var parsed=parseBulk($("bulkInput").value);
+  if(!parsed.length)return toast("No links found — paste one link per line.");
+  var r=addItems(parsed);
+  $("bulkInput").value="";
+  toast("Added "+r.added+" bookmark"+(r.added===1?"":"s")+(r.skipped?" · skipped "+r.skipped+" duplicate"+(r.skipped===1?"":"s"):"")+".");
+});
+$("manualAdd").addEventListener("click",function(){
+  if(!$("mUrl").value.trim())return toast("Add a link first.");
+  var r=addItems([{url:$("mUrl").value,title:$("mTitle").value,notes:$("mNotes").value,tags:$("mTags").value,collection:$("mCollection").value||undefined}]);
+  if(r.added){$("mUrl").value=$("mTitle").value=$("mNotes").value=$("mTags").value="";toast("Saved to your library.");}
+  else toast("That link is already in your library.");
+});
+$("filePick").addEventListener("click",function(){$("fileInput").click();});
+$("fileInput").addEventListener("change",function(){
+  var file=this.files[0];this.value="";if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var parsed=parseImportFile(file.name,String(reader.result||""));
+      if(!parsed.length)return toast("No bookmarks found in that file.");
+      var r=addItems(parsed);
+      toast("Imported "+r.added+" bookmark"+(r.added===1?"":"s")+(r.skipped?" · skipped "+r.skipped+" duplicate"+(r.skipped===1?"":"s"):"")+".");
+    }catch(e){toast("Couldn't read that file — check it's valid JSON or CSV.");}
+  };
+  reader.readAsText(file);
+});
+$("exportJson").addEventListener("click",exportJson);
+$("exportCsv").addEventListener("click",exportCsv);
+$("exportMd").addEventListener("click",exportMd);
+$("heroExportMd").addEventListener("click",exportMd);
+
+$("search").addEventListener("input",function(){filters.query=this.value;render();});
+$("sort").addEventListener("change",function(){filters.sort=this.value;render();});
+$("favOnly").addEventListener("change",function(){filters.favOnly=this.checked;render();});
+$("sourceChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-source]");if(!b)return;
+  filters.source=b.dataset.source;
+  this.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("active",x===b);});
+  render();
+});
+$("statusChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-status]");if(!b)return;
+  filters.status=b.dataset.status;
+  this.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("active",x===b);});
+  render();
+});
+$("collectionList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-collection]");if(!b)return;
+  filters.collection=b.dataset.collection;render();
+});
+$("tagChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-tagfilter]");if(!b)return;
+  filters.tag=filters.tag===b.dataset.tagfilter?"":b.dataset.tagfilter;render();
+});
+$("autoOrganise").addEventListener("click",function(){
+  var moved=0;
+  items.forEach(function(i){
+    if(i.collection!=="Unsorted")return;
+    var col=autoCollection(i.title+" "+i.notes+" "+i.tags.join(" ")+" "+i.url);
+    if(col!=="Unsorted"){i.collection=col;moved++;}
+  });
+  if(moved){save();render();toast("Moved "+moved+" item"+(moved===1?"":"s")+" into collections.");}
+  else toast("Nothing to move — add titles, notes or tags so sorting has keywords to work with.");
+});
+
+$("content").addEventListener("click",function(e){
+  var b=e.target.closest("[data-action]");if(!b)return;
+  var action=b.dataset.action;
+  if(action==="tag"){filters.tag=b.dataset.tag;render();window.scrollTo({top:0,behavior:"smooth"});return;}
+  var item=items.filter(function(x){return x.id===b.dataset.id;})[0];if(!item)return;
+  if(action==="fav"){item.favourite=!item.favourite;item.updatedAt=new Date().toISOString();save();render();}
+  if(action==="edit")openEdit(item.id);
+  if(action==="copy"){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(item.url).then(function(){toast("Link copied.");},function(){toast(item.url);});
+    }else toast(item.url);
+  }
+});
+$("content").addEventListener("change",function(e){
+  var s=e.target.closest('[data-action="status"]');if(!s)return;
+  var item=items.filter(function(x){return x.id===s.dataset.id;})[0];if(!item)return;
+  item.status=s.value;item.updatedAt=new Date().toISOString();save();render();
+  toast("Marked as "+STATUS_LABEL[item.status].toLowerCase()+".");
+});
+
+$("eCancel").addEventListener("click",closeEdit);
+$("overlay").addEventListener("click",function(e){if(e.target===this)closeEdit();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeEdit();});
+$("eSave").addEventListener("click",function(){
+  var item=items.filter(function(x){return x.id===editingId;})[0];if(!item)return closeEdit();
+  var url=normalizeUrl($("eUrl").value);
+  if(!url)return toast("The link can't be empty.");
+  var dup=items.some(function(x){return x.id!==item.id&&dedupeKey(x.url)===dedupeKey(url);});
+  if(dup)return toast("Another bookmark already uses that link.");
+  item.url=url;item.source=detectSource(url);
+  item.title=$("eTitle").value.trim()||deriveTitle(url,item.source);
+  item.notes=$("eNotes").value.trim();item.tags=parseTags($("eTags").value);
+  item.collection=$("eCollection").value;item.status=$("eStatus").value;
+  item.favourite=$("eFav").checked;item.updatedAt=new Date().toISOString();
+  save();closeEdit();render();toast("Changes saved.");
+});
+$("eDelete").addEventListener("click",function(){
+  if(!deleteArmed){deleteArmed=true;this.textContent="Tap again to delete";return;}
+  items=items.filter(function(x){return x.id!==editingId;});
+  save();closeEdit();render();toast("Bookmark deleted.");
+});
+
+render();
+})();
+</script>
+</body>
+</html>
